@@ -14,7 +14,6 @@ export const SITE = {
   url: 'https://caabhishekgupta.com',
   locale: 'en-IN',
   email: 'contact@caabhishekgupta.com',
-  phone: '+91 98XXX XXXXX',
   contactPath: '/#contact',
   areaServed: ['India'],
   office: {

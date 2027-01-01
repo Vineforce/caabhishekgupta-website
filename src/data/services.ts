@@ -67,7 +67,7 @@ export const serviceCategories: ServiceCategory[] = [
 
 export const servicesCta = {
   heading: 'Ready to get started?',
-  description: 'Reach out via email or phone in the footer below to discuss your requirements.',
+  description: 'Reach out via email in the footer below to discuss your requirements.',
   ctaLabel: 'Back to Home',
   ctaHref: '/',
 };
