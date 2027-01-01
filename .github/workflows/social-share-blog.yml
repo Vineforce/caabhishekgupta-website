@@ -1,0 +1,25 @@
+name: Share New Blogs on Social Media
+
+# Standardized workflow structure; currently disabled until the blog section is launched on caabhishekgupta.com.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: 'Verify configured Buffer accounts & connected channels without posting'
+        type: boolean
+        default: false
+
+jobs:
+  share-blog:
+    if: false # Disabled until blog section is added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - run: echo "Social share gated until blog rollout"
