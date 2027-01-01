@@ -1,0 +1,9 @@
+{
+  // Cloudflare Pages project settings (static output, no adapter required)
+  "name": "caabhishekgupta-website",
+  "compatibility_date": "2026-11-01",
+  "pages_build_output_dir": "./dist",
+  "vars": {
+    "NODE_VERSION": "22.23.4"
+  }
+}

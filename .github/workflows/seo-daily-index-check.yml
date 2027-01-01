@@ -1,0 +1,94 @@
+name: SEO Daily Index Check
+
+on:
+  schedule:
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits seo-state/sitemap-snapshot.json
+
+# Every workflow that writes the snapshot shares this group, so runs queue instead of
+# overwriting each other's snapshot.
+concurrency:
+  group: seo-state
+  cancel-in-progress: false
+
+jobs:
+  daily-index-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check required secrets
+        id: secrets
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          INDEX_SHEET_ID: ${{ secrets.INDEX_SHEET_ID }}
+        run: |
+          if [ -z "$GSC_SERVICE_ACCOUNT_JSON" ] || [ -z "$INDEX_SHEET_ID" ]; then
+            echo "GSC_SERVICE_ACCOUNT_JSON or INDEX_SHEET_ID is not configured yet. Skipping index check until secrets are added."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        if: steps.secrets.outputs.ready == 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        if: steps.secrets.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Restore snapshot from the seo-state branch
+        if: steps.secrets.outputs.ready == 'true'
+        id: state
+        run: |
+          if git ls-remote --exit-code --heads origin seo-state >/dev/null 2>&1; then
+            git fetch origin seo-state:seo-state
+            git worktree add seo-state seo-state
+          else
+            git worktree add --orphan -b seo-state seo-state
+          fi
+
+      - name: Run daily Search Console index check
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          INDEX_SHEET_ID: ${{ secrets.INDEX_SHEET_ID }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: node scripts/seo/daily-index-check.mjs
+
+      # Runs even when a script failed, so progress made before the failure is kept.
+      # Only the snapshot file is committed; GITHUB_TOKEN pushes never start other workflows.
+      - name: Save snapshot to the seo-state branch
+        if: always() && steps.secrets.outputs.ready == 'true' && steps.state.outcome == 'success'
+        run: |
+          cd seo-state
+          if [ -n "$(git status --porcelain -- sitemap-snapshot.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add sitemap-snapshot.json
+            git commit -m "[skip ci] chore(seo-state): update daily index check snapshot"
+            git push origin HEAD:seo-state
+          else
+            echo "No seo-state changes to commit."
+          fi
+
+      - name: Notify Teams on failure
+        if: failure() && steps.secrets.outputs.ready == 'true'
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: node scripts/seo/notify-failure.mjs "${{ github.workflow }}"

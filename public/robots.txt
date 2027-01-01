@@ -1,0 +1,31 @@
+# robots.txt for CA Abhishek Gupta (https://caabhishekgupta.com)
+
+# 1. Default rules for all crawlers
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# 2. AI search, retrieval and answer engines are welcome (GEO / AEO)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: CCBot
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+
+# 3. Sitemap
+Sitemap: https://caabhishekgupta.com/sitemap-index.xml
+
+# 4. Machine-readable overview for large language models
+# https://caabhishekgupta.com/llms.txt

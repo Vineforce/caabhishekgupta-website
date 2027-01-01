@@ -1,0 +1,105 @@
+name: Update Sitemap Lastmod
+
+# Runs twice a day, at 12:00 noon and 12:00 midnight IST, and on manual runs. Scheduled runs
+# first check whether any page source or data file changed on main since the last successful
+# run of this workflow; if nothing changed, the job stops after that check.
+# When something changed, it rewrites src/data/lastmod.json from git history and commits it
+# if it changed. Cloudflare Pages then builds that commit (one extra build per batch of changes);
+# the commit message has no [skip ci], on purpose, or the new dates would never go live.
+# Commits pushed with GITHUB_TOKEN start no workflows, so after pushing, this workflow
+# dispatches "SEO On Deploy" for the lastmod commit: it waits for Cloudflare to publish
+# the new dates and then announces the changed URLs.
+on:
+  schedule:
+    # Cron is in UTC: 06:30 UTC = 12:00 IST (noon), 18:30 UTC = 00:00 IST (midnight).
+    # GitHub can start scheduled runs some minutes late; schedules run only from main.
+    - cron: '30 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits src/data/lastmod.json
+  actions: write # reads this workflow's previous runs; dispatches seo-on-deploy.yml after a lastmod commit
+
+concurrency:
+  group: seo-lastmod
+  cancel-in-progress: false
+
+jobs:
+  update-lastmod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # Compares main with the commit the last successful run of this workflow saw. Only page
+      # sources and data files count (src/pages, src/data, not lastmod.json itself), the same
+      # paths the old push trigger watched. Manual runs always continue.
+      - name: Check for page or data changes since the last successful run
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual run: skipping the change check."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last_sha=$(gh run list --repo "${{ github.repository }}" --workflow seo-update-lastmod.yml \
+            --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          if [ -z "$last_sha" ] || ! git cat-file -e "${last_sha}^{commit}" 2>/dev/null; then
+            echo "No usable previous successful run found; continuing."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Last successful run saw ${last_sha}; main is now $(git rev-parse HEAD)."
+          if git diff --quiet "$last_sha" HEAD -- src/pages src/data ':(exclude)src/data/lastmod.json'; then
+            echo "No page or data changes since then; nothing to do."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Changed since the last run:"
+            git diff --name-only "$last_sha" HEAD -- src/pages src/data ':(exclude)src/data/lastmod.json' | head -50
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Regenerate src/data/lastmod.json
+        if: steps.changes.outputs.run == 'true'
+        run: node scripts/seo/generate-lastmod.mjs
+
+      - name: Commit updated lastmod.json if changed
+        id: commit
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          if ! git diff --quiet src/data/lastmod.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add src/data/lastmod.json
+            git commit -m "chore(seo): update sitemap lastmod dates"
+            # main may have moved while this job ran
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No lastmod changes to commit."
+          fi
+
+      - name: Announce the new dates after Cloudflare deploys them
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run seo-on-deploy.yml --ref main
+
+      - name: Notify Teams on failure
+        if: failure()
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: node scripts/seo/notify-failure.mjs "${{ github.workflow }}"

@@ -1,31 +1,91 @@
 ---
-import '../styles/global.css';
+import '~/styles/global.css';
+import { SITE } from '~/data/site';
+import {
+  ORG_ID,
+  PERSON_ID,
+  WEBSITE_ID,
+  founderNode,
+  organizationNode,
+  websiteSchema,
+} from '~/data/schema';
+import lastmod from '~/data/lastmod.json';
 
 interface Props {
   title: string;
   description?: string;
   currentPath?: string;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = 'CA Abhishek Gupta — Chartered Accountant offering taxation, audit, compliance, and financial advisory services.',
+  description = SITE.description,
   currentPath = '/',
+  jsonLd: pageJsonLd = [],
+  noindex = false,
 } = Astro.props;
+
+const rawPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const pathname = rawPath === '/index' ? '/' : rawPath;
+const canonical = new URL(pathname, SITE.url).href;
+const robots = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const definesId = (id: string) => pageJsonLd.some((node) => node['@id'] === id);
+const pageModified = (lastmod as Record<string, string>)[pathname];
+const datedJsonLd = pageModified
+  ? pageJsonLd.map((node) =>
+      node['@type'] === 'WebPage' && !node.dateModified ? { ...node, dateModified: pageModified } : node,
+    )
+  : pageJsonLd;
+
+const jsonLd =
+  pageJsonLd.length > 0
+    ? [
+        ...datedJsonLd,
+        ...(definesId(ORG_ID) ? [] : [organizationNode]),
+        ...(definesId(PERSON_ID) ? [] : [founderNode]),
+        ...(definesId(WEBSITE_ID) ? [] : [websiteSchema]),
+      ]
+    : [organizationNode, founderNode, websiteSchema];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={SITE.locale} dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/plain" title="LLMs overview" href="/llms.txt" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_IN" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+    />
+
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd })}
     />
   </head>
   <body>
@@ -40,8 +100,16 @@ const {
         </a>
 
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>Home</a>
-          <a href="/services" class={`nav-link ${currentPath === '/services' ? 'active' : ''}`}>Services</a>
+          {
+            SITE.nav.map((item) => (
+              <a
+                href={item.href}
+                class={`nav-link ${currentPath === item.href ? 'active' : ''}`}
+              >
+                {item.label}
+              </a>
+            ))
+          }
         </nav>
       </div>
     </header>
@@ -54,18 +122,18 @@ const {
       <div class="container">
         <div class="footer-grid">
           <div>
-            <div class="footer-title">CA Abhishek Gupta</div>
-            <p>Chartered Accountants &amp; Financial Advisors</p>
+            <div class="footer-title">{SITE.name}</div>
+            <p>{SITE.tagline}</p>
             <p>Taxation &bull; Audit &bull; Corporate Compliance</p>
           </div>
           <div>
             <div class="footer-title">Contact</div>
-            <p>Email: contact@caabhishekgupta.com</p>
-            <p>Phone: +91 98XXX XXXXX</p>
+            <p>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+            <p>Phone: {SITE.phone}</p>
           </div>
         </div>
         <div class="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} CA Abhishek Gupta. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
           <span>Deployed on Cloudflare Pages</span>
         </div>
       </div>

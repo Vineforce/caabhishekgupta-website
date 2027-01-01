@@ -1,97 +1,103 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { SITE } from '~/data/site';
+import { homeCta, homeFaqs, homeHero, homeHighlights } from '~/data/home';
+import { breadcrumbNode, faqPageNode, webPageNode } from '~/data/schema';
+
+const pageTitle = 'CA Abhishek Gupta | Chartered Accountant';
+const pageDescription = SITE.description;
+
+const jsonLd = [
+  webPageNode({
+    path: '/',
+    name: pageTitle,
+    description: pageDescription,
+  }),
+  breadcrumbNode([{ name: 'Home', path: '/' }]),
+  faqPageNode(homeFaqs),
+];
 ---
 
-<BaseLayout
-  title="CA Abhishek Gupta | Chartered Accountant & Financial Advisor"
-  currentPath="/"
->
-  <section class="hero">
+<BaseLayout title={pageTitle} description={pageDescription} currentPath="/" jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-heading">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">Chartered Accountant &bull; Advisory &amp; Compliance</span>
-        <h1>Trusted Financial, Tax &amp; Audit Advisory for Growing Businesses</h1>
-        <p>
-          CA Abhishek Gupta partners with individuals, startups, and established enterprises
-          to simplify direct and indirect taxation, statutory audits, and regulatory compliance
-          with clarity and precision.
-        </p>
+        <span class="eyebrow">{homeHero.eyebrow}</span>
+        <h1 id="hero-heading">{homeHero.title}</h1>
+        <p>{homeHero.description}</p>
         <div class="hero-actions">
-          <a href="/services" class="btn btn-gold">Explore Services</a>
-          <a href="#contact" class="btn btn-outline">Schedule a Consultation</a>
+          <a href={homeHero.primaryCta.href} class="btn btn-gold">{homeHero.primaryCta.label}</a>
+          <a href={homeHero.secondaryCta.href} class="btn btn-outline">{homeHero.secondaryCta.label}</a>
         </div>
       </div>
 
       <aside class="hero-card" aria-label="Practice Highlights">
-        <h2>Core Practice Pillars</h2>
+        <h2>{homeHero.cardTitle}</h2>
         <ul class="stat-list">
-          <li class="stat-item">
-            <span class="stat-title">Direct &amp; Indirect Taxation</span>
-            <span class="stat-desc">Income tax planning, ITR filing, GST advisory, and representation.</span>
-          </li>
-          <li class="stat-item">
-            <span class="stat-title">Audit &amp; Assurance</span>
-            <span class="stat-desc">Statutory, tax, and internal audits tailored to compliance standards.</span>
-          </li>
-          <li class="stat-item">
-            <span class="stat-title">Business &amp; ROC Compliance</span>
-            <span class="stat-desc">Company incorporation, annual filings, and virtual CFO support.</span>
-          </li>
+          {
+            homeHero.pillars.map((pillar) => (
+              <li class="stat-item">
+                <span class="stat-title">{pillar.title}</span>
+                <span class="stat-desc">{pillar.description}</span>
+              </li>
+            ))
+          }
         </ul>
       </aside>
     </div>
   </section>
 
-  <section class="section section-muted">
+  <section class="section section-muted" aria-labelledby="services-overview-heading">
     <div class="container">
       <div class="section-header">
-        <h2>How We Help Clients</h2>
-        <p>
-          Practical, timely, and compliant financial guidance designed around your business goals.
-        </p>
+        <h2 id="services-overview-heading">{homeHighlights.heading}</h2>
+        <p>{homeHighlights.description}</p>
       </div>
 
       <div class="card-grid">
-        <article class="card">
-          <span class="card-badge">Taxation</span>
-          <h3>Income Tax &amp; GST</h3>
-          <p>
-            End-to-end tax return preparation, advance tax computation, GST reconciliation, and
-            structured tax planning for individuals and corporates.
-          </p>
-        </article>
-
-        <article class="card">
-          <span class="card-badge">Assurance</span>
-          <h3>Audit &amp; Risk Review</h3>
-          <p>
-            Thorough statutory audits, tax audits under Section 44AB, and internal control reviews
-            that strengthen financial governance.
-          </p>
-        </article>
-
-        <article class="card">
-          <span class="card-badge">Advisory</span>
-          <h3>Startup &amp; CFO Support</h3>
-          <p>
-            Entity structuring, MCA/ROC compliance, financial projections, and ongoing advisory
-            as your organization scales.
-          </p>
-        </article>
+        {
+          homeHighlights.items.map((item) => (
+            <article class="card">
+              <span class="card-badge">{item.badge}</span>
+              <h3>
+                <a href={item.href}>{item.title}</a>
+              </h3>
+              <p>{item.description}</p>
+            </article>
+          ))
+        }
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="faq" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <p>Clear answers on taxation, audit, GST, and corporate compliance engagements.</p>
+      </div>
+
+      <div class="faq-list">
+        {
+          homeFaqs.map((faq) => (
+            <details class="faq-item">
+              <summary class="faq-question">{faq.q}</summary>
+              <p class="faq-answer">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" aria-labelledby="home-cta-heading">
     <div class="container">
       <div class="cta-box">
         <div>
-          <h2>Need assistance with tax filing or compliance?</h2>
-          <p>
-            Review our full list of practice areas or reach out to book an initial consultation.
-          </p>
+          <h2 id="home-cta-heading">{homeCta.heading}</h2>
+          <p>{homeCta.description}</p>
         </div>
-        <a href="/services" class="btn btn-gold">View All Services</a>
+        <a href={homeCta.ctaHref} class="btn btn-gold">{homeCta.ctaLabel}</a>
       </div>
     </div>
   </section>
