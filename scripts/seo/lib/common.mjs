@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 // googleapis is loaded only when Google auth is needed, so helpers such as
-// notify-failure.mjs also run in workflows that skip `npm ci`.
+// notify-failure.mjs also run in workflows that skip `pnpm install`.
 const require = createRequire(import.meta.url);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

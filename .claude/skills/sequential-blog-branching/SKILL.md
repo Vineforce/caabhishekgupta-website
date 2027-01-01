@@ -31,7 +31,7 @@ For `i = 1..N` (where `N = BLOGS_PER_RUN` in `docs/blog-automation/blog-workflow
 2. **Select topic:** Pick the next unused `planned` topic from `docs/blog-automation/blog-topics.md`, or research a distinct trending topic within the Vineforce Teams domain if manual topics are exhausted. Exclude topics that already have an open PR, remote `blog/*` branch, or entry in `posts.ts` / `docs/blog-automation/published/`.
 3. **Draft & optimise:** Add 1 `TeamsBlogPost` to `src/data/teams/blogs/posts.ts` following `docs/blog-automation/seo-blog-writer.md` and `.claude/rules/blog.md` (**Title ≠ Slug**, distinct non-future `publishDate` spaced 1 day apart ending on today).
 4. **Update topic register:** In `docs/blog-automation/blog-topics.md` on this branch, set `Status: PR-created` and fill in `Slug` and `Branch` (never `published`). Add a researched topic's block directly under `## Topics`, not at the end of the file.
-5. **Verify:** Run `npm run verify`, `npx astro check`, and `npm run build`. If post `i` fails its checks, stop the chain at `i - 1` and open PRs only for the posts that passed.
+5. **Verify:** Run `pnpm run verify`, `pnpm run check`, and `pnpm run build`. If post `i` fails its checks, stop the chain at `i - 1` and open PRs only for the posts that passed.
 6. **Commit:** Stage only the modified blog files (`src/data/teams/blogs/posts.ts`, `docs/blog-automation/blog-topics.md`, and the new hero image from `docs/blog-automation/image-guidelines.md`) and commit once (`feat(blog): <short title>`).
 
 ---
@@ -47,5 +47,5 @@ Developers merge the PRs one by one, in order, on different days using **Create 
 ## 4. Quality Assurance & Safety Rules
 
 - Check `git diff --stat <base>...HEAD` before opening each PR.
-- Verify `meta.title <= 60` chars, `meta.description` `120–155` chars, distinct `title !== slug`, distinct `publishDate`, and `npm run verify` + `npx astro check` + `npm run build` pass.
+- Verify `meta.title <= 60` chars, `meta.description` `120–155` chars, distinct `title !== slug`, distinct `publishDate`, and `pnpm run verify` + `pnpm run check` + `pnpm run build` pass.
 - **Never** merge, approve, enable auto-merge, rebase, force-push, or check out/pull/push `main`.

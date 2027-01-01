@@ -1,4 +1,4 @@
-// SEO audit of the built site. Reads dist/**/*.html (run `npm run build` first) and lists problems.
+// SEO audit of the built site. Reads dist/**/*.html (run `pnpm run build` first) and lists problems.
 //
 //   node .claude/skills/seo-page-audit/audit.mjs            all pages
 //   node .claude/skills/seo-page-audit/audit.mjs teams/     only paths containing "teams/"
@@ -29,7 +29,7 @@ let files;
 try {
   files = walk(dist);
 } catch {
-  console.error('No dist/ folder. Run `npm run build` first.');
+  console.error('No dist/ folder. Run `pnpm run build` first.');
   process.exit(2);
 }
 
