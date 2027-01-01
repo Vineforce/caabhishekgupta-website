@@ -74,7 +74,7 @@ function diffSitemaps(liveEntries, prevUrlsMap, nowIso) {
 }
 
 async function submitSitemapToGoogle(dryRun) {
-  const siteUrl = process.env.GSC_SITE_URL || 'sc-domain:vineforce.net';
+  const siteUrl = process.env.GSC_SITE_URL || 'sc-domain:caabhishekgupta.com';
   if (dryRun) {
     console.log(`[dry-run] Would submit sitemap ${SITEMAP_URL} to GSC property ${siteUrl}`);
     return 'dry-run (not sent)';
@@ -218,7 +218,7 @@ async function main() {
       size: 'Medium',
       weight: 'Bolder',
       color: hadError ? 'Attention' : hasChanges ? 'Good' : 'Default',
-      text: 'Vineforce SEO Deploy Summary',
+      text: 'CA Abhishek Gupta SEO Deploy Summary',
       wrap: true,
     },
     {
