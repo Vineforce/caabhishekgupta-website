@@ -51,7 +51,7 @@ for (const file of files) {
 
   const noindex = /<meta name="robots" content="[^"]*noindex/i.test(html);
   if (noindex) issues.push('noindex');
-  if (!/<link rel="canonical" href="https:\/\/caabhishekgupta\.com[^"]*"/i.test(html)) issues.push('missing or off-site canonical');
+  if (!/<link rel="canonical" href="https:\/\/www\.caabhishekgupta\.com[^"]*"/i.test(html)) issues.push('missing or off-site canonical');
 
   const h1s = html.match(/<h1[\s>]/gi)?.length ?? 0;
   if (h1s !== 1) issues.push(`${h1s} h1 elements`);

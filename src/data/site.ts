@@ -11,7 +11,7 @@ export const SITE = {
   tagline: 'Chartered Accountants & Financial Advisors',
   description:
     'CA Abhishek Gupta — Chartered Accountant offering income tax advisory, GST compliance, statutory and tax audits, ROC filings, and virtual CFO services.',
-  url: 'https://caabhishekgupta.com',
+  url: 'https://www.caabhishekgupta.com',
   locale: 'en-IN',
   email: 'contact@caabhishekgupta.com',
   contactPath: '/#contact',
