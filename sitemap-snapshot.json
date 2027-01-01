@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2027-01-01T09:27:56.678Z",
+  "urls": {
+    "https://caabhishekgupta.com/services": {
+      "lastmod": null,
+      "firstSeen": "2027-01-01T09:27:44.516Z",
+      "lastVerdict": "NEUTRAL",
+      "lastCoverageState": "URL is unknown to Google",
+      "lastInspectedAt": "2027-01-01"
+    },
+    "https://caabhishekgupta.com/": {
+      "lastmod": null,
+      "firstSeen": "2027-01-01T09:27:44.516Z",
+      "lastVerdict": "PASS",
+      "lastCoverageState": "Submitted and indexed",
+      "lastInspectedAt": "2027-01-01"
+    }
+  },
+  "jobs": {},
+  "lastRun": {
+    "date": "2027-01-01",
+    "total": 2,
+    "indexed": 1,
+    "weeklyIndexedCount": null
+  }
+}
