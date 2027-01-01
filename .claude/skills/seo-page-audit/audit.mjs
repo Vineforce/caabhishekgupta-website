@@ -6,10 +6,13 @@
 //
 // Checks: title length and duplicates, description length and duplicates, one h1, heading
 // level skips, images without alt, canonical, JSON-LD presence and parse, noindex, and
-// internal links ending in .html or a trailing slash.
+// internal links that do not match the site's trailing-slash setting or end in .html.
+// Redirect pages and search-engine verification files are skipped.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+
+const TRAILING_SLASH = 'never'; // same as trailingSlash in astro.config.mjs
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -38,7 +41,9 @@ for (const file of files) {
   const rel = path.relative(dist, file).replace(/\\/g, '/');
   if (filter && !rel.includes(filter)) continue;
   if (rel === '404.html') continue;
+  if (/^(google|yandex_)[0-9a-f]+\.html$/.test(rel)) continue;
   const html = readFileSync(file, 'utf8');
+  if (/<meta http-equiv="refresh"/i.test(html)) continue;
   const route = '/' + rel.replace(/(index)?\.html$/, '').replace(/\/$/, '');
   const issues = [];
 
@@ -64,7 +69,7 @@ for (const file of files) {
   }
 
   const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
-  const noAlt = imgs.filter((tag) => !/\salt=/.test(tag)).length;
+  const noAlt = imgs.filter((tag) => !/\salt(?=[\s=>/])/.test(tag)).length;
   if (noAlt) issues.push(`${noAlt} <img> without alt`);
 
   const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -84,8 +89,9 @@ for (const file of files) {
 
   const badLinks = [...html.matchAll(/href="(\/[^"#?]*)"/g)]
     .map((m) => m[1])
-    .filter((h) => h !== '/' && !h.startsWith('/_') && (h.endsWith('.html') || h.endsWith('/')));
-  if (badLinks.length) issues.push(`links with .html or trailing slash: ${[...new Set(badLinks)].slice(0, 3).join(', ')}`);
+    .filter((h) => h !== '/' && !h.startsWith('/_') && !h.startsWith('/cdn-cgi/'))
+    .filter((h) => h.endsWith('.html') || (!/\.\w+$/.test(h) && h.endsWith('/') !== (TRAILING_SLASH === 'always')));
+  if (badLinks.length) issues.push(`links with .html or wrong trailing slash: ${[...new Set(badLinks)].slice(0, 3).join(', ')}`);
 
   pages.push({ route, title, desc, types: [...types], issues });
 }
