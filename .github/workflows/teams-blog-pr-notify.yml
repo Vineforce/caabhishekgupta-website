@@ -1,0 +1,14 @@
+name: Notify Teams on Blog PR
+
+# Standardized workflow structure; currently disabled until the blog section is launched on caabhishekgupta.com.
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+jobs:
+  notify:
+    if: false # Disabled until blog section is added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Teams blog PR notify gated until blog rollout"

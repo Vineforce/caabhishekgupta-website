@@ -1,0 +1,24 @@
+name: Record Published Blogs
+
+# Standardized workflow structure; currently disabled until the blog section is launched on caabhishekgupta.com.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record-published:
+    if: false # Disabled until blog section is added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run sync:published
