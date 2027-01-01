@@ -2,7 +2,7 @@
 /**
  * Posts a short "run failed" Adaptive Card to Teams with a link to the GitHub Actions run.
  * Called by every SEO workflow in an `if: failure()` step, so failures outside the Node
- * scripts (npm ci, Cloudflare wait, git push) are reported too. Skips if a script already
+ * scripts (pnpm install, Cloudflare wait, git push) are reported too. Skips if a script already
  * posted its own, more detailed alert in this run.
  *
  * Usage: node scripts/seo/notify-failure.mjs "<workflow name>" [--dry-run]

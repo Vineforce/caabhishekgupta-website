@@ -1,4 +1,3 @@
-# Automatically request Harsh Gupta (and Ramesh when not PR author) as reviewers on all Vineforce Teams blog PRs
-/src/data/teams/blogs/ @Harshgupta71 @VINEFORCE-RAMESH
-/src/pages/teams/blogs/ @Harshgupta71 @VINEFORCE-RAMESH
-/src/assets/teams/blogs/ @Harshgupta71 @VINEFORCE-RAMESH
+# Automatically request Harsh Gupta (and Ramesh when not PR author) as reviewers on content changes
+/src/data/ @Harshgupta71 @VINEFORCE-RAMESH
+/src/pages/ @Harshgupta71 @VINEFORCE-RAMESH

@@ -1,12 +1,12 @@
-# CA Abhishek Gupta (`https://caabhishekgupta.com`)
+# CA Abhishek Gupta (`https://www.caabhishekgupta.com`)
 
-Official repository for **CA Abhishek Gupta**, Chartered Accountant (Direct Tax, GST, Audit & Corporate Compliance), built with **Astro 7**, **Tailwind CSS 4**, and deployed to **Cloudflare Pages**.
+Official repository for **CA Abhishek Gupta**, Chartered Accountant (Direct Tax, GST, Audit & Corporate Compliance), built with **Astro 7** and plain CSS (`src/styles/global.css`), and deployed to **Cloudflare Pages**.
 
 ---
 
 ## Task 1 – Website Setup & Configuration
 
-- **Framework & Hosting:** Astro 7 (`static`), Tailwind CSS 4, Wrangler / Cloudflare Pages (`dist/`, `wrangler.jsonc`, Node `>=22.23.4` pinned in `.nvmrc`, `pnpm@12.26.0`).
+- **Framework & Hosting:** Astro 7 (`static`), plain CSS, Wrangler / Cloudflare Pages (`dist/`, `wrangler.jsonc`, Node `>=22.23.4` pinned in `.nvmrc`, `pnpm@12.26.0`).
 - **Content & Data:**
   - Site & founder metadata: `src/data/site.ts`
   - Home & FAQ content: `src/data/home.ts`

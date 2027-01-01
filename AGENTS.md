@@ -67,6 +67,7 @@ Claude Code loads skills from `.claude/skills/` and agents from `.claude/agents/
 | `add-page`                | Add a new page with typed data, SEO metadata, and JSON-LD. |
 | `update-content`          | Update copy, services, FAQs, or contact details in `src/data/`. |
 | `optimise-images`         | Add or optimize images within Cloudflare/Astro build limits. |
+| `content-seo-aeo-geo`     | Apply the shared SEO, AEO and GEO checklist to any page, post or job listing (answer-first copy, JSON-LD, `llms.txt`, indexing). |
 | `seo-page-audit`          | Audit built `dist/` pages for SEO, AEO, headings, canonicals, and JSON-LD. |
 | `internal-links`          | Audit and improve internal linking across pages. |
 | `seo-automation-ops`      | Diagnose or update SEO GitHub Actions and `scripts/seo/`. |

@@ -1,5 +1,5 @@
 // Lists pages in dist/ that receive fewer than N body links from other pages
-// (header, nav and footer links are ignored). Run after `npm run build`.
+// (header, nav and footer links are ignored). Run after `pnpm run build`.
 //
 //   node .claude/skills/internal-links/orphans.mjs        pages with < 2 inbound body links
 //   node .claude/skills/internal-links/orphans.mjs 3      pages with < 3
