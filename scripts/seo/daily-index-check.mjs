@@ -339,7 +339,7 @@ async function buildFlaggedTeamsCard(flaggedRows, spreadsheetId) {
   ];
 
   for (const row of shown) {
-    const inspectUrl = `https://search.google.com/search-console/inspect?resource_id=sc-domain%3Avineforce.net&id=${encodeURIComponent(row.url)}`;
+    const inspectUrl = `https://search.google.com/search-console/inspect?resource_id=sc-domain%3Acaabhishekgupta.com&id=${encodeURIComponent(row.url)}`;
     const fix = getSuggestedFix(row.coverageState, row.problems);
     body.push({
       type: 'TextBlock',
@@ -459,7 +459,7 @@ async function main() {
   const dryRun = isDryRun();
   const todayDate = new Date().toISOString().slice(0, 10);
   const nowMs = Date.now();
-  const siteUrl = process.env.GSC_SITE_URL || 'sc-domain:vineforce.net';
+  const siteUrl = process.env.GSC_SITE_URL || 'sc-domain:caabhishekgupta.com';
   const spreadsheetId = process.env.INDEX_SHEET_ID || '';
   console.log(`daily-index-check started${dryRun ? ' (dry run)' : ''} at ${new Date(nowMs).toISOString()} for ${siteUrl}`);
 
