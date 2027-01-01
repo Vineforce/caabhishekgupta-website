@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2027-01-01T09:27:56.678Z",
+  "updatedAt": "2027-01-01T09:28:25.961Z",
   "urls": {
-    "https://caabhishekgupta.com/services": {
-      "lastmod": null,
-      "firstSeen": "2027-01-01T09:27:44.516Z",
-      "lastVerdict": "NEUTRAL",
-      "lastCoverageState": "URL is unknown to Google",
-      "lastInspectedAt": "2027-01-01"
-    },
     "https://caabhishekgupta.com/": {
       "lastmod": null,
       "firstSeen": "2027-01-01T09:27:44.516Z",
       "lastVerdict": "PASS",
       "lastCoverageState": "Submitted and indexed",
+      "lastInspectedAt": "2027-01-01"
+    },
+    "https://caabhishekgupta.com/services": {
+      "lastmod": null,
+      "firstSeen": "2027-01-01T09:27:44.516Z",
+      "lastVerdict": "NEUTRAL",
+      "lastCoverageState": "URL is unknown to Google",
       "lastInspectedAt": "2027-01-01"
     }
   },
