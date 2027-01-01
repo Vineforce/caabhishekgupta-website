@@ -32,6 +32,7 @@ loadLocalEnv();
 
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const INDEXNOW_BATCH_SIZE = 10_000;
+const INDEXNOW_PENDING = 'Pending';
 
 function diffSitemaps(liveEntries, prevUrlsMap, nowIso) {
   const newUrls = [];
@@ -103,6 +104,12 @@ async function submitSitemapToGoogle(dryRun) {
   return 'Submitted';
 }
 
+/** IndexNow rejects every URL until the key file is live, so check it before sending. */
+async function isIndexNowKeyLive() {
+  const res = await withRetry(() => fetchWithTimeout(INDEXNOW_KEY_LOCATION), { label: 'IndexNow key file' });
+  return res.ok && (await res.text()).trim() === INDEXNOW_KEY;
+}
+
 async function pingIndexNow(urls, dryRun) {
   if (urls.length === 0) {
     console.log('No new or changed URLs; skipping IndexNow.');
@@ -120,6 +127,11 @@ async function pingIndexNow(urls, dryRun) {
       `[dry-run] Would POST ${urls.length} URL(s) in ${batches.length} batch(es) to ${INDEXNOW_ENDPOINT}`,
     );
     return `dry-run (${urls.length} URLs)`;
+  }
+
+  if (!(await isIndexNowKeyLive())) {
+    console.warn(`::warning::IndexNow key file is not live at ${INDEXNOW_KEY_LOCATION}; will retry on the next run.`);
+    return `${INDEXNOW_PENDING} (key file not live, ${urls.length} URLs)`;
   }
 
   for (let i = 0; i < batches.length; i++) {
@@ -195,6 +207,12 @@ async function main() {
     hadError = true;
     indexNowStatus = `Failed: ${safeMessage(err)}`;
     console.error('IndexNow error:', safeMessage(err));
+  }
+
+  // URLs IndexNow did not accept keep their old snapshot state, so the next run sends them again.
+  if (/^(Failed|Pending)/.test(indexNowStatus)) {
+    for (const url of newUrls) delete nextUrlsMap[url];
+    for (const url of changedUrls) nextUrlsMap[url] = snapshot.urls[url];
   }
 
   // --save-snapshot lets a local dry run update a local snapshot copy (SEO_SNAPSHOT_PATH),

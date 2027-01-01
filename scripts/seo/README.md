@@ -1,6 +1,6 @@
 # SEO indexing and monitoring automation
 
-Automation for `https://caabhishekgupta.com`: Google Search Console, IndexNow, the Google
+Automation for `https://www.caabhishekgupta.com`: Google Search Console, IndexNow, the Google
 Indexing API for `JobPosting` pages, and a weekly index check. Cloudflare Pages builds and
 deploys the site; GitHub Actions only runs these SEO tasks around those deploys.
 
@@ -40,7 +40,7 @@ Cloudflare Pages must not build the `seo-state` branch (see "Manual setup").
 
 | Script | Purpose |
 | --- | --- |
-| `on-deploy.mjs` | Diffs the live sitemap against the snapshot, submits `https://caabhishekgupta.com/sitemap-index.xml` to Search Console, pings IndexNow (`host: caabhishekgupta.com`, key file `public/<key>.txt`) for new and changed URLs, and posts a Teams summary when something changed or failed. If the sitemap submit fails, the snapshot is still saved, and the job fails at the end. |
+| `on-deploy.mjs` | Diffs the live sitemap against the snapshot, submits `https://www.caabhishekgupta.com/sitemap-index.xml` to Search Console, pings IndexNow (`host: www.caabhishekgupta.com`, key file `public/<key>.txt`, must match `INDEXNOW_KEY` in `lib/common.mjs`) for new URLs and URLs whose sitemap `lastmod` changed. URLs IndexNow does not accept, or that wait for the key file to go live, are sent again on the next run. Posts a Teams summary when something changed or failed. If the sitemap submit fails, the snapshot is still saved, and the job fails at the end. |
 | `jobs-indexing.mjs` | Fetches every sitemap URL and sends `URL_UPDATED` only for pages whose live HTML contains `JobPosting` JSON-LD (new, or title/datePosted/validThrough changed). Sends `URL_DELETED` only for URLs previously confirmed as job pages that lost the JSON-LD or return 404/410. Logs `latestUpdate.notifyTime` for each call, or a warning if Google returns none. |
 | `daily-index-check.mjs` | URL Inspection for every sitemap URL (at most one call start per second, up to 4 in flight, capped at 1,900 calls; about 2.5 minutes for 138 URLs). Writes the Today (cleared and rewritten), History (appended) and Summary (appended) tabs, creating them if missing. Flags: **Dropped**, **Not indexed after 3 days** (from `firstSeen`), **Canonical mismatch** (ignores protocol, host case, trailing slash), **Blocked or error** (robots disallowed, fetch error, noindex, inspection error). Teams alert lists at most 25 URLs with problem, coverage state, last crawl and an inspect link. |
 | `generate-lastmod.mjs` | Builds `src/data/lastmod.json` from frontmatter `updatedDate`/`lastUpdated`/`dateModified`, otherwise the latest git commit date of the page and the `~/data` files it imports. Never uses the build date. Needs full git history. |
