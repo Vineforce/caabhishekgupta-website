@@ -1,4 +1,4 @@
-# robots.txt for CA Abhishek Gupta (https://caabhishekgupta.com)
+# robots.txt for CA Abhishek Gupta (https://www.caabhishekgupta.com)
 
 # 1. Default rules for all crawlers
 User-agent: *
@@ -25,7 +25,7 @@ Allow: /
 Disallow: /api/
 
 # 3. Sitemap
-Sitemap: https://caabhishekgupta.com/sitemap-index.xml
+Sitemap: https://www.caabhishekgupta.com/sitemap-index.xml
 
 # 4. Machine-readable overview for large language models
-# https://caabhishekgupta.com/llms.txt
+# https://www.caabhishekgupta.com/llms.txt
