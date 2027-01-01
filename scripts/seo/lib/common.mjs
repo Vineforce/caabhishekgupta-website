@@ -10,10 +10,11 @@ const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(__dirname, '../../..');
 
-export const CANONICAL_HOST = 'https://caabhishekgupta.com';
+export const CANONICAL_HOST = 'https://www.caabhishekgupta.com';
 export const SITEMAP_URL = `${CANONICAL_HOST}/sitemap-index.xml`;
-export const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '';
-export const INDEXNOW_KEY_LOCATION = INDEXNOW_KEY ? `${CANONICAL_HOST}/${INDEXNOW_KEY}.txt` : '';
+// Public by design: IndexNow reads the same value from public/<key>.txt to prove site ownership.
+export const INDEXNOW_KEY = '007622df848aaf2419d49bf51d954ba1';
+export const INDEXNOW_KEY_LOCATION = `${CANONICAL_HOST}/${INDEXNOW_KEY}.txt`;
 export const DEFAULT_SNAPSHOT_PATH = path.join(ROOT_DIR, 'seo-state/sitemap-snapshot.json');
 
 // Every network call gets a deadline so a stalled request fails (and is retried)

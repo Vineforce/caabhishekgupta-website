@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+const lastmodPath = fileURLToPath(new URL('./src/data/lastmod.json', import.meta.url));
+const lastmodMap = fs.existsSync(lastmodPath) ? JSON.parse(fs.readFileSync(lastmodPath, 'utf8')) : {};
+
 const copySitemapXml = () => ({
   name: 'copy-sitemap-xml',
   hooks: {
@@ -29,6 +32,12 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
+      // The SEO workflow sends a page to IndexNow again only when its lastmod changes.
+      serialize(item) {
+        const lastmod = lastmodMap[new URL(item.url).pathname];
+        if (lastmod) item.lastmod = lastmod;
+        return item;
+      },
     }),
     copySitemapXml(),
   ],
